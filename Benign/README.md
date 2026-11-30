@@ -7,6 +7,8 @@ One of the client’s IDS indicated a potentially suspicious process execution i
 
 #### 1. How many logs are ingested from the month of March, 2022?
 
+Выбран период март 2022 года в Time Picker
+
 ![](IMG/readme-1.png)
 
 **Ответ:** `13,959`
@@ -20,20 +22,19 @@ One of the client’s IDS indicated a potentially suspicious process execution i
 
 ![](IMG/readme-3.png)
 
-Как видно из скрина, в логах видны два пользователя с ником **Amelia**, но один имеет единицу вместо буквы `i`.
+Как видно из скриншота, в логах присутствуют два пользователя с именем Amelia, но у одного из них вместо буквы `i` стоит цифра `1`.
 **Ответ:** `Amel1a`
 
 ---
 #### 3. Which user from the HR department was observed to be running scheduled tasks?
 
-Для проверки кто именно из HR отдела запустил Планировщик задач я опять сверился со списком пользователей и ввел запрос `index="win_eventlogs" *schtasks*` чтобы вывелись логи только с процессом планировщика задач, спустится в Fields и нажать на UserName чтобы проверить всех пользователей, сверившись им оказался **Chris.fort** 
+Чтобы проверить, кто именно из отдела HR запускал планировщик задач, я ввел запрос `index="win_eventlogs" *schtasks*` для фильтрации событий по процессу `schtasks.exe`. Затем я открыл поле `UserName` в боковой панели `Fields` и сверил список со структурой отдела. Нужным пользователем оказался `Chris.fort`.
 
 ![](IMG/readme-4.png)
 
 ![](IMG/readme-5.png)
 
-В CommandLine записана команда, которая создаёт новую задачу с именем **OfficUpdater** (правильно будет OfficeUpdater, **намеренно сделана опечатка**)
-и указывает путь к запускаемому файлу `C:\Users\Chris.fort\AppData\Local\Temp\update.exe` (легитимный путь должен быть `C:\Program Files\Common Files\Microsoft Shared\ClickToRun`). Запуск исполняемого файла из папки `AppData\Local\Temp` при загрузки системы это типичный признак закрепления
+В CommandLine записана команда, которая создает новую задачу с именем OfficUpdater (в оригинале OfficeUpdater, намеренно сделана опечатка) и указывает путь к запускаемому файлу `C:\Users\Chris.fort\AppData\Local\Temp\update.exe` (легитимный путь должен быть `C:\Program Files\Common Files\Microsoft Shared\ClickToRun`). Запуск исполняемого файла из папки `AppData\Local\Temp` при загрузке системы - это типичный признак закрепления (Persistence).
 
 **Ответ:** `Chris.fort` 
 
@@ -41,7 +42,7 @@ One of the client’s IDS indicated a potentially suspicious process execution i
 
 #### 4. Which user from the HR department executed a system process (LOLBIN) to download a payload from a file-sharing host.
 
-Согласно вопросу, инцидент затронул отдел HR, к которому относятся три пользователя: Haroon, Chris и Diana. Поскольку для загрузки payload злоумышленники часто используют легитимные системные утилиты Windows, способные обращаться к внешним URL, я отфильтровал события по часто используемым исполняемым файлам:
+Согласно условию, инцидент затронул отдел HR, к которому относятся три пользователя: **Haroon**, **Chris** и **Diana**. Поскольку для загрузки полезной нагрузки злоумышленники часто используют легитимные системные утилиты Windows, способные обращаться к внешним URL, я отфильтровал события по часто используемым исполняемым файлам:
 
 ```
 index="win_eventlogs" ProcessName IN ("*powershell.exe", "*pwsh.exe", "*certutil.exe", "*bitsadmin.exe", "*curl.exe", "*mshta.exe", "*regsvr32.exe")
